@@ -1,4 +1,4 @@
-FROM php:8.3.2-cli-alpine3.19
+FROM php:8.6.0-cli-alpine3.24
 
 ARG LOCAL_USER_ID_ARG=82
 ARG LOCAL_GROUP_ID_ARG=82
@@ -6,14 +6,11 @@ ARG LOCAL_GROUP_ID_ARG=82
 ENV LOCAL_USER_ID=${LOCAL_USER_ID_ARG} \
     LOCAL_GROUP_ID=${LOCAL_GROUP_ID_ARG} \
     COMPOSER_MEMORY_LIMIT=-1 \
-    TZ=Asia/Yekaterinburg \
-    XDEBUG_MODE="develop,debug,coverage"
+    TZ=Asia/Yekaterinburg
 
-RUN apk update && apk -U upgrade && apk add --no-cache shadow zip libzip-dev ca-certificates tzdata linux-headers $PHPIZE_DEPS \
+RUN apk update && apk -U upgrade && apk add --no-cache shadow zip libzip-dev oniguruma-dev ca-certificates tzdata \
     && update-ca-certificates \
-    && pecl install xdebug \
-    && docker-php-ext-enable xdebug \
-    && docker-php-ext-install zip \
+    && docker-php-ext-install mbstring zip \
     && groupmod -g ${LOCAL_GROUP_ID} www-data && usermod -u ${LOCAL_USER_ID} -g ${LOCAL_GROUP_ID} www-data \
     && chown -R ${LOCAL_USER_ID}:${LOCAL_GROUP_ID} /home/www-data
 
